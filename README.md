@@ -10,3 +10,5 @@ Open `index.html` in any browser. There is nothing to install or build.
 - `GAMES` holds the classic games: their rules, layout and point prizes.
 - `ROOMS` holds the classrooms: the wall, the teacher and the props. `LESSON` sets which game uses which room, and the `body[data-room=...]` styles set its colours.
 - `PETS` holds the pets: their art, names and prices.
+
+`manifest.webmanifest`, `sw.js` and the icons let people install the game on their phone and play offline.

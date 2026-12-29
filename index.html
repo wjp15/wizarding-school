@@ -6,6 +6,8 @@
 <meta name="claude:search" content="Wizarding School is a set of single-player card games with a witch and wizard theme. In Math solitaire, a card sorting game with levels, the player opens cauldrons with gold recipe cards, then drops in sums such as 4−1 or 16÷4 that make the same answer, within a move limit. It also has classic Klondike, Spider, FreeCell, Pyramid, TriPeaks and Mahjong, and points that unlock magical pets. Each game is a different magic school class, from a creepy potions dungeon to a greenhouse. Similar to category solitaire and the card games that came with Windows.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#cda768">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Federo&display=swap">
 <style>
 :root{color-scheme:light;--paper:#cda768;--ink:#35180f;--card:#f3e2b8;--gold:#dc9f2e;--plum:#4b3148;--moss:#50645a;--rust:#9c3f22;--iron:#77745c;--wood:#5a3820;--dark:#3b2313;--w:80px;--h:104px;
@@ -160,6 +162,7 @@ body[data-room=potions] #coins circle{stroke:#17110d}
 .tiles button{padding:0 0 12px;align-content:start;overflow:hidden}
 .tiles .pic{display:grid;place-items:center;width:100%;padding:9px 0 7px;margin-bottom:5px;background:var(--tint);border-radius:8px 8px 0 0;box-shadow:inset 0 0 0 2px var(--ink)}
 .petc b{margin-bottom:8px}
+#install:not([hidden]){display:block;margin:14px auto 4px;padding-inline:22px}
 #home header h1{font-size:clamp(30px,8vw,46px)}
 #menuTiles{grid-template-columns:1fr 1fr;gap:16px;max-width:620px;margin:auto}
 #menuTiles .pic{padding:16px 0 12px;margin-bottom:9px}#menuTiles svg{height:clamp(56px,15vh,120px);max-width:170px}
@@ -233,7 +236,7 @@ body[data-room=potions] #coins circle{stroke:#17110d}
 <div id="home" class="view">
 <header><h1>Wizarding School</h1><span class="purse"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#coin"/></svg><b class="cn" aria-label="Points"></b></span></header>
 <svg class="scene" viewBox="0 0 600 240" aria-hidden="true"><use href="#cast"/></svg>
-<main class="scroller"><div class="tiles" id="menuTiles"></div></main>
+<main class="scroller"><div class="tiles" id="menuTiles"></div><button class="pill" id="install" hidden>Install app</button></main>
 <div class="wood"></div><button class="pet" aria-label="Your pet"></button>
 <p class="say">Collect points by attending classes</p>
 </div>
@@ -1329,6 +1332,14 @@ function boot(s){
 const hot=window.claude?.hot;
 hot?.snapshot?.(state);
 hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+/* ---------- installing as an app (only on its own website) ---------- */
+if(window.top===window&&location.protocol==='https:'&&'serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+  const b=document.getElementById('install');let ask=null;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;b.hidden=false});
+  addEventListener('appinstalled',()=>{b.hidden=true});
+  b.onclick=()=>{b.hidden=true;ask?.prompt();ask=null};
 }
 </script>
 </body>
