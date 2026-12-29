@@ -12,3 +12,4 @@ Open `index.html` in any browser. There is nothing to install or build.
 - `PETS` holds the pets: their art, names and prices.
 
 `manifest.webmanifest`, `sw.js` and the icons let people install the game on their phone and play offline.
+- Backup codes depend on the order of `PETS` and `GAMES`. Add new ones at the end, or old codes will stop working.

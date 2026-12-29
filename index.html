@@ -162,7 +162,10 @@ body[data-room=potions] #coins circle{stroke:#17110d}
 .tiles button{padding:0 0 12px;align-content:start;overflow:hidden}
 .tiles .pic{display:grid;place-items:center;width:100%;padding:9px 0 7px;margin-bottom:5px;background:var(--tint);border-radius:8px 8px 0 0;box-shadow:inset 0 0 0 2px var(--ink)}
 .petc b{margin-bottom:8px}
-#install:not([hidden]){display:block;margin:14px auto 4px;padding-inline:22px}
+.extras{display:flex;justify-content:center;gap:10px;margin:14px 0 4px}.extras .pill{padding-inline:20px}
+#backup h3{font:400 22px/1.2 var(--show);margin:20px 0 6px}#backup label{display:block;font-weight:700}
+#bcopy+p{margin-top:12px}#backup textarea{display:block;width:100%;resize:none;word-break:break-all;margin-top:4px;padding:9px 12px;border:2px solid var(--ink);border-radius:8px;background:#fff8e6;color:var(--ink);font:700 16px/1.4 ui-monospace,Consolas,monospace;user-select:text;-webkit-user-select:text}
+#bmsg{min-height:1.4em;margin:10px 0 0;font-weight:700}
 #home header h1{font-size:clamp(30px,8vw,46px)}
 #menuTiles{grid-template-columns:1fr 1fr;gap:16px;max-width:620px;margin:auto}
 #menuTiles .pic{padding:16px 0 12px;margin-bottom:9px}#menuTiles svg{height:clamp(56px,15vh,120px);max-width:170px}
@@ -236,7 +239,7 @@ body[data-room=potions] #coins circle{stroke:#17110d}
 <div id="home" class="view">
 <header><h1>Wizarding School</h1><span class="purse"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#coin"/></svg><b class="cn" aria-label="Points"></b></span></header>
 <svg class="scene" viewBox="0 0 600 240" aria-hidden="true"><use href="#cast"/></svg>
-<main class="scroller"><div class="tiles" id="menuTiles"></div><button class="pill" id="install" hidden>Install app</button></main>
+<main class="scroller"><div class="tiles" id="menuTiles"></div><div class="extras"><button class="pill" id="install" hidden>Install app</button><button class="pill" id="backupBtn">Backup</button></div></main>
 <div class="wood"></div><button class="pet" aria-label="Your pet"></button>
 <p class="say">Collect points by attending classes</p>
 </div>
@@ -264,6 +267,18 @@ body[data-room=potions] #coins circle{stroke:#17110d}
 <dialog id="crules" aria-labelledby="crt"><h2 id="crt"></h2><div id="crtext"></div><button class="go" id="crclose">Play</button><div id="cropts"></div></dialog>
 <dialog id="won2" aria-labelledby="w2t"><div id="w2art"></div><h2 id="w2t"></h2><p id="w2p"></p><button class="go" id="w2new">Play again</button><button id="w2home">All classes</button></dialog>
 
+<dialog id="backup" aria-labelledby="bt">
+<h2 id="bt">Backup</h2>
+<p>Your progress is saved only on this device. Keep this code somewhere safe to get it back, or to carry on playing on another device.</p>
+<label for="bcode">Your code</label><textarea id="bcode" rows="2" readonly spellcheck="false"></textarea>
+<button class="go" id="bcopy">Copy code</button>
+<p>It holds your level, points, win streak, pets and wins. Unfinished games are not included, and the code does not update, so copy a new one now and then.</p>
+<h3>Restore</h3>
+<label for="bin">Enter a code</label><textarea id="bin" rows="2" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="160"></textarea>
+<p id="bmsg" role="status"></p>
+<button id="bgo">Check code</button>
+<button id="bclose">Close</button>
+</dialog>
 <dialog id="menu" aria-labelledby="mt">
 <h2 id="mt">How to play</h2>
 <ul>
@@ -1245,6 +1260,46 @@ function headC(){
   $('crt').textContent=G.name;$('crtext').innerHTML=G.rules+'<p>Tap a card to send it to the best place, or drag it where you want.</p>'.repeat(G.type==='piles'?1:0);
   $('cropts').innerHTML=(G.opts||[]).map(o=>`<button data-o="${o[0]}">New game: ${o[1].toLowerCase()}</button>`).join('');
 }
+
+/* ---------- backup codes: WIZ-level-points-streak-pets-chosen-wins(6)-check, in base 36.
+   They rely on the order of PETS and GAMES, so only ever add new ones at the end. ---------- */
+const checksum=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%46656;return h.toString(36).toUpperCase().padStart(3,'0')};
+function makeCode(){
+  const mask=PETS.reduce((m,p,i)=>m+(X.pets.includes(p.id)?2**i:0),0),chosen=PETS.findIndex(p=>p.id===X.pet)+1;
+  const s='WIZ-'+[cleared(g)?g.level+1:g.level,coins,wins,mask,chosen,...Object.keys(GAMES).map(k=>X.wins[k]||0)].map(n=>n.toString(36)).join('-').toUpperCase();
+  return s+'-'+checksum(s);
+}
+function readCode(text){                             // the progress in a code, or null if it isn't a real one
+  const s=text.toUpperCase().replace(/\s/g,'').replace(/[\u2010-\u2015\u2212]/g,'-'),i=s.lastIndexOf('-'),names=Object.keys(GAMES);
+  if(!/^WIZ(-[0-9A-Z]{1,6}){12}$/.test(s)||checksum(s.slice(0,i))!==s.slice(i+1))return null;
+  const [level,points,streak,mask,chosen,...w]=s.slice(4,i).split('-').map(n=>parseInt(n,36)),pets=PETS.filter((p,i)=>mask&2**i).map(p=>p.id);
+  if(level<1||mask>=2**PETS.length||chosen>PETS.length||(chosen&&!pets.includes(PETS[chosen-1].id)))return null;
+  return {level,points,streak,pets,pet:chosen?PETS[chosen-1].id:null,wins:Object.fromEntries(names.map((k,i)=>[k,w[i]]).filter(e=>e[1]))};
+}
+let found=null;                                      // a checked code waiting for a yes
+const askCode=()=>{found=null;$('bgo').textContent='Check code';$('bgo').classList.remove('go')};
+$('backupBtn').onclick=()=>{askCode();$('bcode').value=makeCode();$('bin').value='';$('bmsg').textContent='';$('bcopy').textContent='Copy code';$('backup').showModal();$('backup').scrollTop=0};
+$('bclose').onclick=()=>$('backup').close();
+$('bcode').onclick=e=>e.target.select();
+$('bcopy').onclick=async()=>{
+  $('bcode').select();let ok=false;
+  try{await navigator.clipboard.writeText($('bcode').value);ok=true}catch{try{ok=document.execCommand('copy')}catch{}}
+  $('bcopy').textContent=ok?'Copied':'Press and hold the code to copy it';
+};
+$('bin').oninput=()=>{askCode();$('bmsg').textContent=''};
+$('bin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!found)$('bgo').click()}};
+$('bgo').onclick=()=>{
+  const many=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+  if(!found){
+    found=readCode($('bin').value);
+    if(!found){$('bmsg').textContent=$('bin').value.trim()?'That code isn\'t right. Check it for typing mistakes.':'Enter a code first.';return}
+    $('bmsg').textContent=`This code has Potions level ${found.level}, ${many(found.points,'point')} and ${many(found.pets.length,'pet')}. It will replace your level ${g.level}, ${many(coins,'point')} and ${many(X.pets.length,'pet')}.`;
+    $('bgo').textContent='Replace my progress';$('bgo').classList.add('go');return;
+  }
+  const f=found;coins=f.points;wins=f.streak;X.pets=f.pets;X.pet=f.pet;X.wins=f.wins;
+  begin(f.level);askCode();$('bin').value='';$('bcode').value=makeCode();$('bcopy').textContent='Copy code';goTo('home');
+  $('bmsg').textContent='Progress restored.';
+};
 
 /* ---------- moving between screens ---------- */
 const HOME=[
