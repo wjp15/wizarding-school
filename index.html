@@ -289,6 +289,7 @@ body[data-room=potions] #coins circle{stroke:#17110d}
 <li>A gold card can go on top of its matching sums, but nothing can go on top of a gold card.</li>
 <li>Any card can go in an empty column.</li>
 <li>Each move, draw or turn of the deck uses one move. Clear every card before you run out.</li>
+<li>Putting a card where its answer doesn't match also costs one move, and undo doesn't give it back.</li>
 <li>Wand: pick a brewing cauldron, and it summons one matching card from anywhere. After 10 wins in a row it summons all of them.</li>
 <li>Wild hat: put it on any column to start a new stack there.</li>
 </ul>
@@ -585,15 +586,17 @@ function why(from,to){
   }
   const t=last(g.cols[i].a);
   if(!t)return 'That stack already has its own column';
-  return t.gold?'Nothing can go on top of a gold card':`${c.t} and ${t.t} have different answers`;
+  return t.gold?'Nothing can go on top of a gold card':`${c.t} and ${t.t} don't match`;
 }
 function attempt(from,to){
   sel=null;hints=[];
   if(over())return draw();
   if(!can(g,from,to)){
-    const c=last(cardsOf(g,from));draw();
-    if(from===+to[1]&&to[0]==='c')return;
-    say(why(from,to));const e=c&&els.get(c.id);
+    const c=last(cardsOf(g,from)),i=+to[1];
+    if(!c||(from===i&&to[0]==='c'))return draw();
+    const on=to[0]==='s'?g.slots[i]:last(g.cols[i].a),wrong=!!on&&on.v!==c.v,msg=why(from,to);
+    if(wrong){g.used++;for(const p of hist)p.g.used++;done();$('moves').animate([{},{backgroundColor:'#e59a86',offset:.2},{backgroundColor:'#e59a86',offset:.45},{}],{duration:800,easing:'ease-out'})}else draw();   // a wrong answer costs a move, and undo doesn't give it back
+    say(msg+(wrong?': −1 move':''));const e=c&&els.get(c.id);
     if(e){e.classList.add('bad');setTimeout(()=>e.classList.remove('bad'),350)}
     return;
   }
