@@ -93,7 +93,7 @@ dialog .go{background:var(--gold)}dialog button:disabled{opacity:.5;cursor:defau
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 body{--brew:#5f8a63}
 /* ---------- home, pets and the classic games ---------- */
-body:not([data-view=math]) #app,body:not([data-view=home]) #home,body:not([data-view=classes]) #classes,body:not([data-view=pets]) #pets,body:not([data-view=classic]) #cv{display:none}
+body:not([data-view=math]) #app,body:not([data-view=home]) #home,body:not([data-view=classes]) #classes,body:not([data-view=pets]) #pets,body:not([data-view=me]) #me,body:not([data-view=classic]) #cv{display:none}
 .view{position:relative;height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;max-width:900px;margin:auto;padding:10px 14px 14px;gap:10px}
 .back2,.pill{min-height:44px;padding:0 13px;border-radius:8px;background:var(--dark);color:#f8e8c0;font-weight:700}
 .purse{display:flex;align-items:center;gap:6px;font-weight:800;font-size:20px;font-variant-numeric:lining-nums tabular-nums}.purse svg{width:26px}
@@ -173,6 +173,19 @@ body[data-room=potions] #coins circle{stroke:#17110d}
 #menuTiles b{font-size:32px}#menuTiles small{font-size:17px}#menuTiles button{padding-bottom:17px}
 @media(max-width:560px) and (min-height:640px){#menuTiles{grid-template-columns:1fr}}
 @media(max-width:560px){.tiles svg{height:52px}.petc svg{height:92px}}
+/* ---------- the character page ---------- */
+#menuTiles{grid-template-columns:repeat(3,1fr);max-width:860px}
+@media(max-width:700px){#menuTiles{grid-template-columns:1fr 1fr}#menuTiles [data-go=me]{grid-column:1/-1}}
+@media(max-width:560px) and (min-height:640px){#menuTiles{gap:12px}#menuTiles button{padding-bottom:13px}}
+#meBox{display:grid;gap:6px 26px;max-width:900px;margin:auto}
+#mePic{display:grid;place-items:center;position:sticky;top:-4px;z-index:2;background:var(--card);border-radius:10px;box-shadow:inset 0 0 0 2px var(--ink);padding:8px 8px 0}#mePic svg{display:block;height:clamp(130px,27vh,300px);width:100%}
+.part h2{font:400 21px/1.2 var(--show);margin:10px 0 6px}.part div{display:flex;flex-wrap:wrap;gap:8px}
+.part button{min-height:44px;min-width:44px;padding:0 13px;border-radius:8px;font-weight:700;background:var(--card);box-shadow:inset 0 0 0 2px var(--ink);display:inline-flex;align-items:center;gap:8px}
+.part button[aria-pressed=true]{background:#f2c04f;box-shadow:inset 0 0 0 3px var(--ink)}
+.part i{width:18px;height:22px;border:2px solid var(--ink);border-radius:3px 3px 9px 9px}
+.part .sw,.part .sw[aria-pressed=true]{background:var(--c);border-radius:50%;padding:0;width:44px}.part .sw[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink),0 0 0 3px #f8edcf,0 0 0 6px var(--ink)}
+#meBtns{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}#meBtns button{min-height:46px;padding:0 18px;border-radius:8px;font-weight:800;background:var(--card);box-shadow:inset 0 0 0 2px var(--ink)}#meBtns #meSave{background:var(--gold)}#meBtns [hidden]{display:none}
+@media(min-width:760px){#meBox{grid-template-columns:minmax(260px,1fr) 1.5fr;align-items:start}#mePic svg{height:min(46vh,340px)}}
 </style>
 </head>
 <body>
@@ -256,6 +269,12 @@ body[data-room=potions] #coins circle{stroke:#17110d}
 <div class="wood"></div><button class="pet" aria-label="Your pet"></button>
 <p class="say" id="petSay" role="status"></p>
 </div>
+<div id="me" class="view">
+<header><button class="back2" data-back="home">Home</button><h1>Your character</h1></header>
+<main class="scroller"><div id="meBox"><div id="mePic"></div><div><div id="meParts"></div><div id="meBtns"><button id="meSave">Save character</button><button id="meMix">Surprise me</button><button id="meOff" hidden>Bring back the witch</button></div></div></div></main>
+<div class="wood"></div><button class="pet" aria-label="Your pet"></button>
+<p class="say" id="meSay" role="status"></p>
+</div>
 <div id="cv" class="view">
 <header><button class="back2" data-back="classes">Classes</button><h1 id="cname"></h1><span id="stat"></span><button class="pill" id="crulesBtn">Rules</button></header>
 <svg class="scene" viewBox="0 0 600 240" aria-hidden="true"><use href="#cast"/></svg>
@@ -272,7 +291,7 @@ body[data-room=potions] #coins circle{stroke:#17110d}
 <p>Your progress is saved only on this device. Keep this code somewhere safe to get it back, or to carry on playing on another device.</p>
 <label for="bcode">Your code</label><textarea id="bcode" rows="2" readonly spellcheck="false"></textarea>
 <button class="go" id="bcopy">Copy code</button>
-<p>It holds your level, points, win streak, pets and wins. Unfinished games are not included, and the code does not update, so copy a new one now and then.</p>
+<p>It holds your level, points, win streak, pets, character and wins. Unfinished games are not included, and the code does not update, so copy a new one now and then.</p>
 <h3>Restore</h3>
 <label for="bin">Enter a code</label><textarea id="bin" rows="2" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="160"></textarea>
 <p id="bmsg" role="status"></p>
@@ -730,7 +749,7 @@ const ROOMS=(()=>{
   const at=(x,y,s,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`,base=f=>`<rect width="800" height="600" fill="${f}"/>`;
   const SH=d=>P(d,'url(#hatch)','stroke="none"'),NO='stroke="none"',T='class="t"';
   const glow=(x,y,q,c)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="url(#${c})" stroke="none"/>`;
-  const WITCH=s=>`<use href="#witch" style="${s}"/>`,WIZ=s=>`<use href="#wizard" style="${s}"/>`,POTC=s=>`<use href="#bigpot" style="${s}"/>`;
+  const WITCH=s=>`<use href="#witch" style="${s}"/>`,WIZ=s=>`<use href="#wizard" style="${s}"/>`,LEAD=s=>X.me?'<g transform="matrix(-1 0 0 1 600 0)"><use href="#witch"/></g>':WIZ(s),POTC=s=>`<use href="#bigpot" style="${s}"/>`;
   const star=(x,y,k,f)=>at(x,y,P('M0-10l2.500 7.500L10 0 2.500 2.500 0 10l-2.500-7.500L-10 0l7.500-2.500z',f),k);
   const web=(x,y,k)=>at(x,y,P('M0 0L100 6M0 0l88 44M0 0l54 80M0 0l6 100M30 2q-2 10-4 13-6 4-10 9-6 2-14 6M60 4q-6 14-8 22-10 8-18 22-14 4-30 12M88 5q-8 22-12 33-16 12-28 31-20 6-43 17'),k);
   const candle=(x,y,f='#f2c04f')=>at(x,y,P('M-8 0v-38q8-6 16 0V0z','#f3e2b8')+P('M-8-28q4 10 7 0')+P('M0-42c-8-8 0-14 1-22 7 9 7 18-1 22z',f));
@@ -783,7 +802,7 @@ const ROOMS=(()=>{
       +P('M92 140C60 116 44 124 26 150M90 154C62 144 44 154 32 184M96 168c-20 6-32 22-34 46M132 140c32-24 48-16 66 10M134 154c28-10 46 0 58 30M128 168c20 6 32 22 34 46','none','stroke-width="6"')
       +`<ellipse cx="112" cy="136" rx="29" ry="33" fill="#5b4668"/>`+SH('M112 103c38 4 38 62 0 66 14-20 14-46 0-66z')+C(112,178,19,'#6f567e')+C(105,176,5,'#f8edcf',T)+C(119,176,5,'#f8edcf',T)+C(105,177,2.200,'#35180f',NO)+C(119,177,2.200,'#35180f',NO)+C(97,168,2.500,'#f8edcf',T)+C(127,168,2.500,'#f8edcf',T)+P('M106 187q6 5 12 0','none',T)+P('M112 116l9 13-9 13-9-13z','#c9582c',T)
       +P('M232 178h108v62H232z','#a8713a')+P('M232 198h108M232 219h108M252 178v62M320 178v62')+P('M246 178c0-30 16-44 28-44s26 14 26 44z','#9fc0a8')+C(266,156,4,'#5d7f69',T)+C(282,164,5,'#5d7f69',T)+C(277,146,3,'#5d7f69',T)+P('M298 178q14-22 30 0z','#e8dba6')+'</g>'
-      +WIZ('--robe:#7a5a38;--hat:#5d6b3f;--brim:#454f2e')+'<g class="o">'+at(346,112,P('M-9 0h18l4 26h-26z','#f2c04f')+P('M-13 26h26v7h-26zM-7 0q7-12 14 0','#77745c'))+at(578,240,P('M-6 0c2-14 2-18 0-26H6C4-18 4-14 6 0z','#f3e2b8')+P('M-22-24c4-26 40-26 44 0z','#a63b22')+C(-6,-32,3,'#f3e2b8',T)+C(8,-30,3,'#f3e2b8',T))+'</g>'};
+      +LEAD('--robe:#7a5a38;--hat:#5d6b3f;--brim:#454f2e')+'<g class="o">'+at(346,112,P('M-9 0h18l4 26h-26z','#f2c04f')+P('M-13 26h26v7h-26zM-7 0q7-12 14 0','#77745c'))+at(578,240,P('M-6 0c2-14 2-18 0-26H6C4-18 4-14 6 0z','#f3e2b8')+P('M-22-24c4-26 40-26 44 0z','#a63b22')+C(-6,-32,3,'#f3e2b8',T)+C(8,-30,3,'#f3e2b8',T))+'</g>'};
 
   /* ---- astronomy: the tower at night ---- */
   const astronomy={cls:'Astronomy',tint:'#46567e',
@@ -810,7 +829,7 @@ const ROOMS=(()=>{
       +P('M88 240c-14-16-10-44 4-52l-3-12h30l-3 12c14 8 18 36 4 52z','#7fa9a4')+P('M82 212h44','none',T)
       +P('M146 240v-14h86v14z','#e2c188')+P('M154 226v-15h70v15z','#f3e2b8')+C(154,218,8,'#e2c188')+C(224,218,8,'#e2c188')+P('M170 218h40','none',T)
       +P('M250 240h112v-20H250z','#b98a48')+P('M270 220c-8-46 2-70 30-74 30 4 46 32 42 74z','#6f6a5c')+P('M280 220v-34M296 220v-34')+SH('M314 150c24 10 32 38 28 70h-24c8-26 8-48-4-70z')+P('M274 124l-6-40 22 18h22l22-18-6 40c2 20-10 32-27 32s-29-12-27-32z','#7d7768')+P('M282 124q8-9 16 0-8 6-16 0zM306 124q8-9 16 0-8 6-16 0z','#f2c04f',T)+P('M298 136h8l-4 5zM302 141v4','none',T)+P('M276 154q26 12 52 0v9q-26 12-52 0z','#dc9f2e')+at(296,226,P(RUNE[0]),.42)+at(312,226,P(RUNE[3]),.42)+at(280,226,P(RUNE[9]),.42)+'</g>'
-      +WIZ('--robe:#a4622c;--hat:#35635f;--brim:#264946')+'<g class="o">'+star(344,106,1.200,'#f2c04f')+at(560,240,P('M0 0v-46q17-14 34 0V0z','#8f8b6e')+at(11,-36,P(RUNE[6])))+'</g>'};
+      +LEAD('--robe:#a4622c;--hat:#35635f;--brim:#264946')+'<g class="o">'+star(344,106,1.200,'#f2c04f')+at(560,240,P('M0 0v-46q17-14 34 0V0z','#8f8b6e')+at(11,-36,P(RUNE[6])))+'</g>'};
 
   /* ---- broom flying: high above the mountains ---- */
   const cloud=(x,y,k,f='#eef0dc')=>at(x,y,P('M-50 0c-22 0-22-26 0-26 2-22 34-28 42-10 14-14 40-4 36 14 24-4 28 22 6 22z',f),k);
@@ -912,6 +931,61 @@ $('petList').onclick=e=>{
   }
   petsUI();hop();save();$('petList').querySelector(`[data-pet=${p.id}]`)?.focus({preventScroll:true});
 };
+
+/* ---------- your own character: takes the witch's place, and the wizard's where he stands alone ---------- */
+const HOUSES=[['Foxfire','#a5281f','#e6ac35'],['Wyrmwood','#2c6b46','#c9ccc6'],['Moonhare','#2f4f8f','#c48a52'],['Bumblewick','#e3b02e','#3a332c']];
+const SKIN=['#f5d7b8','#e8bd92','#c59162','#a56f42','#7c4f30','#573726'],SKINN=['Fair','Light','Light brown','Brown','Dark brown','Deep brown'];
+const HAIR=['#2c2529','#4a2a1a','#84502a','#dfb961','#c5632b','#b9b4ac','#7d539c','#3f8f88'],HAIRN=['Black','Dark brown','Chestnut','Blonde','Ginger','Silver','Purple','Teal'];
+const STYLES=['Long','Bob','Curly','Plaits','Short','Messy'];
+/* what can be chosen. Backup codes depend on the number and order of these, so changing them breaks the character in old codes */
+const PARTS=[['who','You are a',['Witch','Wizard']],['house','House',HOUSES.map(h=>h[0])],['skin','Skin',SKINN,SKIN],['style','Hair',STYLES],['hair','Hair colour',HAIRN,HAIR],['specs','Glasses',['Off','On']],['hat','Hat',['Off','On']]];
+const NEWME={who:0,house:0,skin:2,style:0,hair:1,specs:1,hat:1};
+const packMe=m=>PARTS.reduce((n,[id,,o])=>n*o.length+m[id],0)+1;
+const unpackMe=n=>{const m={};n--;for(const [id,,o] of [...PARTS].reverse()){m[id]=n%o.length;n=Math.floor(n/o.length)}return n?null:m};
+function student(m){                                 // drawn in the same spot and size as the witch
+  const [,c1,c2]=HOUSES[m.house],sk=SKIN[m.skin],hr=HAIR[m.hair],st=STYLES[m.style],ROBE='#312d38',man=m.who===1;
+  const two=s=>s+`<g transform="matrix(-1 0 0 1 220 0)">${s}</g>`,L=(d,f)=>two(H(d,f));
+  const curls=a=>a.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${hr}"/>`).join('')+a.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r-1.6}" fill="${hr}" stroke="none"/>`).join('');
+  const both=a=>a.flatMap(([x,y,r])=>[[x,y,r],[220-x,y,r]]);
+  const line=(d,c,w)=>`<path d="${d}" class="n" style="stroke-width:${w+5}"/><path d="${d}" class="n" style="stroke:${c};stroke-width:${w}"/>`;
+  const behind={Long:L('M84 106c-30 28-36 72-14 102 18-4 30-26 30-50z',hr),Bob:L('M84 104c-22 14-26 44-13 62 10 4 21 2 29-6z',hr),Plaits:L('M84 106c-11 12-11 32-2 46l14-4z',hr),
+    Curly:curls([...both([[84,112,15],[73,128,15],[73,146,15],[83,161,14]]),...(m.hat?[]:[[90,99,15],[130,99,15],[110,92,17]])])}[st]||'';
+  const plait=two([162,176,190,203].map((y,i)=>`<ellipse cx="${[80,76,74,75][i]}" cy="${y}" rx="8.500" ry="9" fill="${hr}"/>`).join('')+H('M70 216l-4 13 9-3 7 4-1-14z',hr)+`<path d="M68 211h14v6H68z" fill="${c1}"/>`);
+  const crown=st==='Messy'?H('M82 131l-9-6 7-4-10-9 10-1-7-12 13 3-1-12 12 6 5-11 9 9 9-10 3 12 12-5-2 12 11 1-8 9 9 6-8 5 4 7-7 0c-2-7-5-12-9-16l-8 6-6-8-7 8-8-7-7 7c-3 3-5 6-6 10z',hr)
+    :st==='Curly'?curls([[93,107,11],[127,107,11],[110,103,13]])
+    :st==='Short'?H('M85 133c-4-8-5-18-3-26 1-11 9-19 20-20 5-4 20-4 27 2 8 5 11 13 10 22 0 8-1 15-4 22l-3-1c1-8 0-14-4-19-11 2-23 0-32-6-3 4-6 7-7 11-1 5-1 10-1 14z',hr)+'<path d="M96 107c-1-6 1-11 6-14M108 110c8 1 15 0 21-3" class="n t"/>'
+    :H('M82 133c-11-56 67-56 56 0-3-11-9-18-17-22-8 7-22 10-30 8-4 3-7 8-9 14z',hr);
+  const sides={Short:m.hat?L('M82 116c-3 8-2 15 0 21l8-3c0-6 1-11 3-16z',hr):'',Messy:L('M88 116l-12 8 7 1-9 9 9 0-5 10 13-6V118z',hr)}[st]||'';
+  const lip=m.skin>3?'#c98a78':'#35180f',eye=x=>`<circle cx="${x}" cy="136" r="4.200" fill="#fffaf0" stroke="none"/>`+DOT(x+(x<110?.6:-.6),136.300,2.600);
+  return behind
+    +H(man?'M36 242c0-50 28-76 74-78 46 2 74 28 74 78z':'M44 242c0-46 24-78 66-80 42 2 66 34 66 80z',ROBE)+SH(man?'M36 242c0-50 28-76 74-78-26 16-36 46-36 78z':'M44 242c0-46 24-78 66-80-22 18-30 48-30 80z')
+    +H('M85 166l25 76 25-76z','#77727c')+H('M92 166l18 22 18-22-18-10z','#fbf4e0')
+    +H('M105 177h10l4 32-9 13-9-13z',c1)+`<path d="M104 190l12-6M103 202l14-7M105 213l12-6" class="n" style="stroke:${c2};stroke-width:3.500"/>`+H('M104 173h12l-3 9h-6z',c1)
+    +line('M87 165c5 27 12 52 20 77M133 165c-5 27-12 52-20 77',c1,5)
+    +(st==='Plaits'?'':`<g stroke-width="2.200"><path d="M62 196h18v11c0 7-5 10-9 12-4-2-9-5-9-12z" fill="${c1}"/><path d="M71 196h9v11c0 7-5 10-9 12z" fill="${c2}"/></g>`)
+    +two(`<circle cx="86" cy="139" r="5.500" fill="${sk}"/>`)
+    +H(man?'M87 124c0-34 46-34 46 0 0 20-1 29-8 38-6 7-24 7-30 0-7-9-8-18-8-38z':'M87 124c0-34 46-34 46 0 0 30-10 42-23 44-13-2-23-14-23-44z',sk)
+    +`<path d="M111 141q4 6-3 7" class="n t"/><path d="M102 154q8 7 17-1" class="n t" style="stroke:${lip}"/><path d="M91 149h6M123 149h6" class="t" style="stroke:#b04a32;stroke-opacity:.7"/>`
+    +eye(101)+eye(120)+(man?'<path d="M95 128l10-1M116 127l10 1" class="n" style="stroke-width:3.200"/>':'<path d="M96 133l-4-3M125 133l4-3M97 129q4-3 8-1M116 128q4-2 8 1" class="n" style="stroke-width:1.800"/>')
+    +(m.specs?'<g stroke-width="2.200"><circle cx="101" cy="136" r="8.500" fill="#fff3d6" fill-opacity=".25"/><circle cx="120.500" cy="136" r="8.500" fill="#fff3d6" fill-opacity=".25"/><path d="M109 135q2-2 4 0M92.500 135l-5-2M129 135l4-2" class="n"/></g>':'')
+    +sides+(st==='Plaits'?plait:'')
+    +(m.hat?H('M46 118c20-19 108-20 130-3-24 15-106 18-130 3z','#25212b')+H('M76 108c10-30 16-52 10-76C82 14 108 2 138 18c-18 2-22 14-16 32 8 26 16 40 24 57-22 10-48 10-70 1z',ROBE)+SH('M76 108c10-30 16-52 10-76 12 26 14 54 16 82-10-1-18-3-26-6z')+H('M79 98c20 10 44 9 63-1l4 10c-22 10-48 10-70 1z',c1)+`<path d="M103 101h15v13h-15z" fill="${c2}"/>`:crown)
+    +'<path d="M236 118l38 52" stroke-width="9"/><path d="M236 118l38 52" stroke="#a8713a" stroke-width="4"/>'
+    +H('M146 192c36-2 66-20 92-42l14 14c-22 34-54 56-96 62z',ROBE)+SH('M152 216c36-8 66-26 92-60l8 8c-22 34-54 56-96 62z')+line('M231 156l14 15',c1,5)+`<circle cx="249" cy="149" r="10" fill="${sk}"/>`;
+}
+const WITCH0=$('witch').innerHTML;let worn='';
+function dressMe(){const k=X.me?packMe(X.me):'';if(k!==worn){worn=k;$('witch').innerHTML=X.me?student(X.me):WITCH0}}
+const bust=m=>ink('28 0 256 238',student(m));
+let draft=null;
+function meUI(msg){
+  $('mePic').innerHTML=ink('28 0 256 238',student(draft));
+  $('meParts').innerHTML=PARTS.map(([id,n,o,c])=>`<div class="part" role="group" aria-label="${n}"><h2>${n}</h2><div>${o.map((v,i)=>`<button data-part="${id}" data-v="${i}" aria-pressed="${draft[id]===i}"${c?` class="sw" style="--c:${c[i]}" aria-label="${v}" title="${v}"`:''}>${c?'':id==='house'?`<i style="background:linear-gradient(90deg,${HOUSES[i][1]} 50%,${HOUSES[i][2]} 50%)"></i>${v}`:v}</button>`).join('')}</div></div>`).join('');
+  $('meOff').hidden=!X.me;$('meSay').textContent=msg||`${['Witch','Wizard'][draft.who]} of house ${HOUSES[draft.house][0]}`;
+}
+$('meParts').onclick=e=>{const b=e.target.closest('[data-part]');if(!b)return;const {part,v}=b.dataset;draft[part]=+v;meUI();$('meParts').querySelector(`[data-part=${part}][data-v="${v}"]`).focus({preventScroll:true})};
+$('meMix').onclick=()=>{for(const [id,,o] of PARTS)draft[id]=Math.floor(Math.random()*o.length);meUI()};
+$('meSave').onclick=()=>{X.me={...draft};goTo('home')};
+$('meOff').onclick=()=>{X.me=null;goTo('home')};
 
 /* ---------- card and tile faces ---------- */
 const SUIT=['M12 21C5 15 2 12 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-3 7-10 13z','M12 1l9 11-9 11-9-11z','M12 1c7 6 10 9 10 13a5 5 0 0 1-8.500 3.500L16 23H8l2.500-5.500A5 5 0 0 1 2 14c0-4 3-7 10-13z','M12 1a5 5 0 0 1 4.500 7.500A5 5 0 1 1 13.500 17L16 23H8l2.500-6a5 5 0 1 1-3-8.500A5 5 0 0 1 12 1z'];
@@ -1310,20 +1384,21 @@ function headC(){
   $('cropts').innerHTML=(G.opts||[]).map(o=>`<button data-o="${o[0]}">New game: ${o[1].toLowerCase()}</button>`).join('');
 }
 
-/* ---------- backup codes: WIZ-level-points-streak-pets-chosen-wins(6)-check, in base 36.
+/* ---------- backup codes: WIZ-level-points-streak-pets-chosen-wins(6)-[character]-check, in base 36.
    They rely on the order of PETS and GAMES, so only ever add new ones at the end. ---------- */
 const checksum=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%46656;return h.toString(36).toUpperCase().padStart(3,'0')};
 function makeCode(){
   const mask=PETS.reduce((m,p,i)=>m+(X.pets.includes(p.id)?2**i:0),0),chosen=PETS.findIndex(p=>p.id===X.pet)+1;
-  const s='WIZ-'+[cleared(g)?g.level+1:g.level,coins,wins,mask,chosen,...Object.keys(GAMES).map(k=>X.wins[k]||0)].map(n=>n.toString(36)).join('-').toUpperCase();
+  const s='WIZ-'+[cleared(g)?g.level+1:g.level,coins,wins,mask,chosen,...Object.keys(GAMES).map(k=>X.wins[k]||0),...(X.me?[packMe(X.me)]:[])].map(n=>n.toString(36)).join('-').toUpperCase();
   return s+'-'+checksum(s);
 }
 function readCode(text){                             // the progress in a code, or null if it isn't a real one
   const s=text.toUpperCase().replace(/\s/g,'').replace(/[\u2010-\u2015\u2212]/g,'-'),i=s.lastIndexOf('-'),names=Object.keys(GAMES);
-  if(!/^WIZ(-[0-9A-Z]{1,6}){12}$/.test(s)||checksum(s.slice(0,i))!==s.slice(i+1))return null;
+  if(!/^WIZ(-[0-9A-Z]{1,6}){12,13}$/.test(s)||checksum(s.slice(0,i))!==s.slice(i+1))return null;
   const [level,points,streak,mask,chosen,...w]=s.slice(4,i).split('-').map(n=>parseInt(n,36)),pets=PETS.filter((p,i)=>mask&2**i).map(p=>p.id);
   if(level<1||mask>=2**PETS.length||chosen>PETS.length||(chosen&&!pets.includes(PETS[chosen-1].id)))return null;
-  return {level,points,streak,pets,pet:chosen?PETS[chosen-1].id:null,wins:Object.fromEntries(names.map((k,i)=>[k,w[i]]).filter(e=>e[1]))};
+  const me=w[names.length]?unpackMe(w[names.length]):null;if(w.length>names.length&&!me)return null;
+  return {level,points,streak,pets,me,pet:chosen?PETS[chosen-1].id:null,wins:Object.fromEntries(names.map((k,i)=>[k,w[i]]).filter(e=>e[1]))};
 }
 let found=null;                                      // a checked code waiting for a yes
 const askCode=()=>{found=null;$('bgo').textContent='Check code';$('bgo').classList.remove('go')};
@@ -1345,7 +1420,7 @@ $('bgo').onclick=()=>{
     $('bmsg').textContent=`This code has Potions level ${found.level}, ${many(found.points,'point')} and ${many(found.pets.length,'pet')}. It will replace your level ${g.level}, ${many(coins,'point')} and ${many(X.pets.length,'pet')}.`;
     $('bgo').textContent='Replace my progress';$('bgo').classList.add('go');return;
   }
-  const f=found;coins=f.points;wins=f.streak;X.pets=f.pets;X.pet=f.pet;X.wins=f.wins;
+  const f=found;coins=f.points;wins=f.streak;X.pets=f.pets;X.pet=f.pet;X.me=f.me;X.wins=f.wins;dressMe();
   begin(f.level);askCode();$('bin').value='';$('bcode').value=makeCode();$('bcopy').textContent='Copy code';goTo('home');
   $('bmsg').textContent='Progress restored.';
 };
@@ -1363,7 +1438,7 @@ const HOME=[
 const CLASSART=ink('0 0 100 80',H('M14 62h72v14H14z','#9c3f22')+H('M20 48h62v14H20z','#50645a')+'<path d="M26 62v14M74 62v14M32 48v14M70 48v14" class="n t"/>'+H('M33 42C38 26 40 12 54 3c9-1 13 4 14 10-7-3-10 1-8 7 2 9 5 15 8 22z','#5d4a78')+'<path d="M35 34q15 6 30 0l3 9H32z" fill="#dc9f2e"/>'+H('M18 45c12-8 52-8 64 0-14 7-50 7-64 0z','#4a3a62'));
 function homeUI(){                                   // the front menu: classes and pets
   const pet=PETS.find(p=>p.id===X.pet)||PETS[2];
-  $('menuTiles').innerHTML=[['classes','Classes',CLASSART,`${HOME.length} to attend`,'#8fa3ad'],['pets','Pets',petArt(pet),`${X.pets.length} of ${PETS.length} unlocked`,'#e0a634']]
+  $('menuTiles').innerHTML=[['classes','Classes',CLASSART,`${HOME.length} to attend`,'#8fa3ad'],['pets','Pets',petArt(pet),`${X.pets.length} of ${PETS.length} unlocked`,'#e0a634'],['me','Character',bust(X.me||NEWME),X.me?`House ${HOUSES[X.me.house][0]}`:'Create your own','#9a8fb0']]
     .map(([id,n,a,s,c])=>`<button data-go="${id}" style="--tint:${c}"><span class="pic">${a}</span><b>${n}</b><small>${s}</small></button>`).join('');
 }
 function classesUI(){                                // every lesson, with the game it teaches
@@ -1374,8 +1449,9 @@ function classesUI(){                                // every lesson, with the g
 goTo=(v,kind)=>{
   clearTimeout(autoT);
   if(v==='classic'&&!GAMES[kind])v='home';
-  X.view=v;document.body.dataset.view=v;enter(v==='classic'?kind:v);coinsUI();petUI();
+  dressMe();X.view=v;document.body.dataset.view=v;enter(v==='classic'?kind:v);coinsUI();petUI();
   if(v==='home')homeUI();
+  if(v==='me'){draft={...(X.me||NEWME)};meUI();document.querySelector('#me .scroller').scrollTop=0}
   if(v==='classes')classesUI();
   if(v==='pets'){petsUI();$('petSay').textContent='Pets keep you company in every game'}
   if(v==='math'){draw();if(over())done()}
